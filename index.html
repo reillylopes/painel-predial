@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Operacional • Predial Condomínios</title>
+  <link rel="icon" type="image/png" href="logopredial.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f294a" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-2: #163a66;
+      --cyan: #00b4e6;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #dde3ea;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --green-tx: #047857;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho Institucional */
+    .header {
+      width: 100%;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--cyan);
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.14);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      background: rgba(255,255,255,0.96);
+      padding: 4px 10px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .header h1 {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .header p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Conteúdo compacto */
+    .container {
+      width: 100%;
+      padding: 12px 22px 10px;
+      flex: 1;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 8px;
+      padding-left: 9px;
+      border-left: 4px solid var(--navy);
+    }
+
+    .section-head.robo-head { border-left-color: #d97706; }
+    .section-head.cons-head { border-left-color: var(--cyan); }
+    .section-head:first-of-type { margin-top: 0; }
+
+    .section-head h2 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--navy);
+    }
+
+    .section-head span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid-tools, .grid-robos, .grid-consultores {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 41, 74, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .card.robo-card {
+      border-top: 3px solid #d97706;
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 35%);
+    }
+
+    .card.wpp-card {
+      border-top: 3px solid #16a34a;
+      background: linear-gradient(180deg, #f7fefa 0%, #ffffff 35%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .icon-box.amber { background: #fef3c7; }
+    .icon-box.green { background: #dcfce7; }
+
+    .badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--green-bg); color: var(--green-tx); }
+    .badge-auto { background: #fef3c7; color: #92400e; }
+    .badge-ger { background: #e0f2fe; color: #0369a1; }
+    .badge-dev { background: #f1f5f9; color: #475569; }
+
+    .card h3 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .card p {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s ease;
+    }
+
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-outline { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-outline:hover { background: #e2e8f0; }
+    .btn-cyan { background: #e0f7fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .btn-cyan:hover { background: #bae6fd; }
+
+    /* Consultores */
+    .consultor-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .consultor-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08);
+    }
+
+    .consultor-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--navy), #1e4b85);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .consultor-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .consultor-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .consultor-actions .btn {
+      padding: 5px 4px;
+      font-size: 10.5px;
+    }
+
+    /* Accordion POPs */
+    .accordion {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .accordion.open .accordion-body { display: grid; }
+
+    .pop-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pop-item strong { display: block; color: var(--navy); font-size: 11.5px; }
+    .pop-item p { flex: 1; line-height: 1.3; }
+
+    .pop-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .pop-link:hover { background: #bae6fd; }
+
+    /* Rodapé */
+    .footer {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 22px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .footer img { height: 22px; width: auto; object-fit: contain; }
+    .footer img.predial-foot-logo { height: 24px; }
+    .fallback-tag { display: none; font-weight: 800; color: var(--navy); font-size: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      display: none;
+      z-index: 1000;
+    }
+
+    @media (max-width: 1150px) {
+      .grid-tools, .grid-robos { grid-template-columns: repeat(3, 1fr); }
+      .grid-consultores { grid-template-columns: repeat(4, 1fr); }
+      .accordion-body { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .grid-tools, .grid-robos, .grid-consultores, .accordion-body { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <img src="logopredial.png" alt="Predial Condomínios" class="header-logo" onerror="this.style.display='none';" />
+      <div class="header-text">
+        <div class="brand-title">Predial Condomínios</div>
+        <h1>Painel Operacional</h1>
+        <p>Central unificada de sistemas e automações</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>Online</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-head">
+      <h2>Ferramentas e Aplicações de Rotinas</h2>
+      <span>5 aplicações</span>
+    </div>
+
+    <section class="grid-tools">
+      <div class="card">
+        <div class="card-top"><div class="icon-box">✨</div><span class="badge badge-ok">Online</span></div>
+        <h3>Inteligência Artificial (Claude)</h3>
+        <p>Apoio na criação de editais, comunicados, apresentações, rateio entre outros.</p>
+        <button class="btn btn-primary" onclick="abrirJanela('https://claude.ai/new', 'predial_ia')">Acessar ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><div class="icon-box">📅</div><span class="badge badge-ok">Ativo</span></div>
+        <h3>Gerenciamento de Assembleias</h3>
+        <p>Agenda operacional e reserva de datas.</p>
+        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbwstjnb3cp8443zp1sR5BbiW_QqFc88mA-WYgKwRRWDJK_2-DZJDtVPn5RiciTeQK-GzQ/exec', 'predial_assembleias')">Acessar ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><div class="icon-box">📄</div><span class="badge badge-ok">Ativo</span></div>
+        <h3>Gerenciamento de ATAS</h3>
+        <p>Acompanhamento de etapas e prazos até o efetivo registro em cartório.</p>
+        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbzgrxLmEiU3Nzqxspi0K4X7VL0oBKAL6kjohdhear71fnNf3P71XkVEyoCgcj94ENjQ/exec', 'predial_atas')">Acessar ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><div class="icon-box">📊</div><span class="badge badge-ger">Gerência</span></div>
+        <h3>Rateio Gerencial</h3>
+        <p>Visão consolidada do progresso de rateio e radar de atrasos.</p>
+        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbxR80vDVXfz3XrsxzpU4d28U66y1CuoApEhBLZtKjdltLf564kNbG8rZKMf0f5a3E6C/exec?gerencia=1', 'predial_rateio_gerencia')">Acessar ↗</button>
+      </div>
+
+      <div class="card wpp-card">
+        <div class="card-top"><div class="icon-box green">💬</div><span class="badge badge-ok">WhatsApp</span></div>
+        <h3>Central de Atendimento</h3>
+        <p>Gestão dos atendimentos via WhatsApp da recepção.</p>
+        <button class="btn btn-green" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbzdeFgRd-iXvGADQb2gaZOb2lIB1e5qTCiwrtelW2wpF0HkqWL8e-kau37g6PFGUQh0ZA/exec', 'predial_whatsapp')">Abrir Central ↗</button>
+      </div>
+    </section>
+
+    <div class="section-head robo-head">
+      <h2>Robôs e Automações</h2>
+      <span>5 robôs</span>
+    </div>
+
+    <section class="grid-robos">
+      <div class="card robo-card">
+        <div class="card-top"><div class="icon-box amber">🤖</div><span class="badge badge-auto">Automação</span></div>
+        <h3>ROBÔ — Lançamento de Rateio</h3>
+        <p>Executa o lançamento do rateio diretamente no Com21.</p>
+        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://lancar-rateio')">Executar Robô ▶</button>
+      </div>
+
+      <div class="card robo-card">
+        <div class="card-top"><div class="icon-box amber">🧾</div><span class="badge badge-dev">Em breve</span></div>
+        <h3>ROBÔ — Lançamento de Notas Fiscais</h3>
+        <p>Lançamento automático de notas no Com21.</p>
+        <button class="btn btn-outline" onclick="avisar('ROBÔ — Lançamento de Notas Fiscais (em breve).')">Em breve</button>
+      </div>
+
+      <div class="card robo-card">
+        <div class="card-top"><div class="icon-box amber">🏦</div><span class="badge badge-auto">Automação</span></div>
+        <h3>ROBÔ — Baixa Bancária</h3>
+        <p>Automatização de conferência e baixa bancária diretamente no Com21.</p>
+        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://baixa-bancaria')">Executar Robô ▶</button>
+      </div>
+
+      <div class="card robo-card">
+        <div class="card-top"><div class="icon-box amber">🏛️</div><span class="badge badge-dev">Em breve</span></div>
+        <h3>ROBÔ — Emissor DCTFWeb</h3>
+        <p>Cálculo e emissão de guias DCTFWeb (DP).</p>
+        <button class="btn btn-outline" onclick="avisar('ROBÔ — Emissor DCTFWeb (em breve).')">Em breve</button>
+      </div>
+
+      <div class="card robo-card">
+        <div class="card-top"><div class="icon-box amber">⏱️</div><span class="badge badge-auto">Automação</span></div>
+        <h3>ROBÔ — Cálculo e Lançamento de Folhas Ponto</h3>
+        <p>Cálculo e lançamento automatizado de folhas ponto dos colaboradores dos condomínios.</p>
+        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://folhas-ponto')">Executar Robô ▶</button>
+      </div>
+    </section>
+
+    <div class="section-head cons-head">
+      <h2>Consultores</h2>
+      <span>10 consultores • Rateio &amp; Condomínios</span>
+    </div>
+
+    <section class="grid-consultores" id="gridConsultores"></section>
+
+    <div class="accordion" id="accordionPops">
+      <button class="accordion-header" onclick="document.getElementById('accordionPops').classList.toggle('open')">
+        <span>MANUAIS DE USO E PROCEDIMENTOS OPERACIONAIS (POP's) - Clique para expandir</span>
+        <span>▾</span>
+      </button>
+      <div class="accordion-body">
+        <div class="pop-item">
+          <strong>POP 01 — Inteligência Artificial (Claude)</strong>
+          <p>Editais, comunicados, apresentações e rateio.</p>
+          <a class="pop-link" href="./manuais/pop-01-ia.html" onclick="abrirManual(event, this.href, 'pop_01')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 02 — Gerenciamento de Assembleias</strong>
+          <p>Agenda operacional e reserva de datas.</p>
+          <a class="pop-link" href="./manuais/pop-02-assembleias.html" onclick="abrirManual(event, this.href, 'pop_02')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 03 — Gerenciamento de ATAS</strong>
+          <p>Etapas e prazos até o registro em cartório.</p>
+          <a class="pop-link" href="./manuais/pop-03-atas.html" onclick="abrirManual(event, this.href, 'pop_03')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 04 — Rateio Gerencial</strong>
+          <p>Progresso consolidado e radar de atrasos.</p>
+          <a class="pop-link" href="./manuais/pop-04-rateio-gerencial.html" onclick="abrirManual(event, this.href, 'pop_04')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 05 — Central de Atendimento</strong>
+          <p>Gestão dos atendimentos via WhatsApp da recepção.</p>
+          <a class="pop-link" href="./manuais/pop-05-central-atendimento.html" onclick="abrirManual(event, this.href, 'pop_05')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 06 — ROBÔ — Lançamento de Rateio</strong>
+          <p>Execução direta no Com21.</p>
+          <a class="pop-link" href="./manuais/pop-06-robo-rateio.html" onclick="abrirManual(event, this.href, 'pop_06')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 07 — ROBÔ — Lançamento de Notas Fiscais</strong>
+          <p>Lançamento automático no Com21.</p>
+          <a class="pop-link" href="./manuais/pop-07-robo-notas-fiscais.html" onclick="abrirManual(event, this.href, 'pop_07')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 08 — ROBÔ — Baixa Bancária</strong>
+          <p>Conferência e baixa bancária no Com21.</p>
+          <a class="pop-link" href="./manuais/pop-08-robo-baixa-bancaria.html" onclick="abrirManual(event, this.href, 'pop_08')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 09 — ROBÔ — Emissor DCTFWeb</strong>
+          <p>Cálculo e emissão de guias do DP.</p>
+          <a class="pop-link" href="./manuais/pop-09-robo-dctfweb.html" onclick="abrirManual(event, this.href, 'pop_09')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 10 — ROBÔ — Cálculo e Lançamento de Folhas Ponto</strong>
+          <p>Cálculo e lançamento automatizado.</p>
+          <a class="pop-link" href="./manuais/pop-10-robo-folhas-ponto.html" onclick="abrirManual(event, this.href, 'pop_10')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 11 — Rateio (Consultores)</strong>
+          <p>Checklist mensal por carteira.</p>
+          <a class="pop-link" href="./manuais/pop-11-rateio-consultores.html" onclick="abrirManual(event, this.href, 'pop_11')">Abrir Manual ↗</a>
+        </div>
+        <div class="pop-item">
+          <strong>POP 12 — Condomínios (Consultores)</strong>
+          <p>Atualização cadastral no BD Mestre.</p>
+          <a class="pop-link" href="./manuais/pop-12-condominios-consultores.html" onclick="abrirManual(event, this.href, 'pop_12')">Abrir Manual ↗</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Desenvolvido por</span>
+    <img src="logor2al.png" alt="R2AL Digital" onerror="this.style.display='none'; document.getElementById('r2alFallback').style.display='inline-flex';" />
+    <span id="r2alFallback" class="fallback-tag">▲ R2AL DIGITAL</span>
+    <span>exclusivamente para</span>
+    <img src="logopredial.png" alt="Predial Condomínios" class="predial-foot-logo" onerror="this.style.display='none'; document.getElementById('predialFallback').style.display='inline-flex';" />
+    <span id="predialFallback" class="fallback-tag">Predial Condomínios</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BASE_RATEIO = "https://script.google.com/macros/s/AKfycbxR80vDVXfz3XrsxzpU4d28U66y1CuoApEhBLZtKjdltLf564kNbG8rZKMf0f5a3E6C/exec";
+
+    const CONSULTORES = [
+      { nome: "ALANA", sigla: "AL" },
+      { nome: "ANA LOIRA", sigla: "AL" },
+      { nome: "ANA MORENA", sigla: "AM" },
+      { nome: "BRUNA", sigla: "BR" },
+      { nome: "FERNANDA", sigla: "FE" },
+      { nome: "FRANCIELLI", sigla: "FR" },
+      { nome: "JESSICA", sigla: "JE" },
+      { nome: "LUANA", sigla: "LU" },
+      { nome: "RENATA", sigla: "RE" },
+      { nome: "THALITA", sigla: "TH" }
+    ];
+
+    const grid = document.getElementById("gridConsultores");
+    CONSULTORES.forEach(c => {
+      const rateioUrl = `${BASE_RATEIO}?consultor=${encodeURIComponent(c.nome)}`;
+      const card = document.createElement("div");
+      card.className = "consultor-card";
+      card.innerHTML = `
+        <div class="consultor-info">
+          <div class="avatar">${c.sigla}</div>
+          <div class="consultor-name">${c.nome}</div>
+        </div>
+        <div class="consultor-actions">
+          <button class="btn btn-primary" onclick="abrirJanela('${rateioUrl}', 'rateio_${c.nome}')">Rateio ↗</button>
+          <button class="btn btn-cyan" onclick="avisar('Módulo Condomínios (${c.nome}) em implantação.')">Condomínios</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    function abrirJanela(url, nomeJanela) {
+      const w = screen.availWidth;
+      const h = screen.availHeight;
+      const win = window.open(
+        url,
+        nomeJanela,
+        `popup=yes,width=${w},height=${h},left=0,top=0,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`
+      );
+      if (win) win.focus();
+      else avisar("Permita pop-ups para este endereço para abrir em janela sem barra.");
+    }
+
+    function abrirManual(event, url, nomeJanela) {
+      event.preventDefault();
+      abrirJanela(url, nomeJanela);
+    }
+
+    function acionarRobo(protocolo) {
+      const link = document.createElement('a');
+      link.href = protocolo;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      avisar("Acionando robô local...");
+    }
+
+    function avisar(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.style.display = "none", 3200);
+    }
+  </script>
+</body>
+</html>

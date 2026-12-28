@@ -1,0 +1,23 @@
+{
+  "name": "Painel Operacional • Predial Condomínios",
+  "short_name": "Predial Painel",
+  "description": "Central unificada de sistemas e automações da Predial Condomínios",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0f294a",
+  "theme_color": "#0f294a",
+  "icons": [
+    {
+      "src": "./logopredial.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./logopredial.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
