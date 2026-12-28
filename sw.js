@@ -1,8 +1,10 @@
-const CACHE_NAME = 'predial-painel-v1';
+const CACHE_NAME = 'predial-painel-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './logopredial.png',
   './logor2al.png'
 ];
