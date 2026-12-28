@@ -2,694 +2,706 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Operacional • Predial Condomínios</title>
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2342" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Predial APP" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f294a" />
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
+  <title>Predial APP</title>
   <style>
     :root {
-      --navy: #0f294a;
-      --navy-2: #163a66;
-      --cyan: #00b4e6;
-      --bg: #eef2f6;
+      --navy: #0f2342;
+      --navy-mid: #1a365d;
+      --gold: #c59b27;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --border: #dde3ea;
+      --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
-      --green: #10b981;
-      --green-bg: #ecfdf5;
-      --green-tx: #047857;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      width: 100%;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
+      height: 100%; height: 100dvh; width: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
     }
 
-    /* Cabeçalho Institucional */
-    .header {
-      width: 100%;
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    .app-shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; width: 100%; overflow: hidden; }
+
+    header {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
       color: #fff;
-      padding: 10px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 3px solid var(--cyan);
-      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.14);
+      border-bottom: 3.5px solid var(--gold);
+      padding-top: calc(44px + env(safe-area-inset-top));
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-bottom: 18px;
+      z-index: 30;
     }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .header-grid { display: flex; justify-content: space-between; align-items: stretch; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-wrap { width: 52px; height: 54px; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    h1 { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -0.2px; white-space: nowrap; }
+    .sub-brand { font-size: 12px; color: #cbd5e1; font-weight: 500; margin-top: 2px; white-space: nowrap; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 7px; flex-shrink: 0; }
+    .btn-sync {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 9px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .status-col { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+    .pill { padding: 3px 8px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; white-space: nowrap; }
+    .pill.offline { background: #fee2e2; color: #991b1b; }
+    .pill.online { background: #dcfce7; color: #166534; }
 
-    .header-logo {
-      height: 42px;
-      width: auto;
-      object-fit: contain;
-      background: rgba(255,255,255,0.96);
-      padding: 4px 10px;
-      border-radius: 7px;
-      flex-shrink: 0;
+    .content-scroll { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px; display: flex; flex-direction: column; }
+    .wrap { max-width: 680px; width: 100%; margin: 0 auto; flex: 1 1 auto; display: flex; flex-direction: column; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* HOME EM TELA CHEIA */
+    #view-home.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 100%; }
+    .home-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1.05fr 1fr 1fr 1fr; gap: 12px; flex: 1 1 auto; min-height: 0; }
+    .hkpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 14px; box-shadow: 0 3px 10px rgba(15,23,42,0.04);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
     }
+    .hkpi.full { grid-column: span 2; border-left: 5px solid var(--gold); }
+    .hkpi.alert { border-left: 5px solid var(--amber); cursor: pointer; }
+    .hkpi-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.35px; line-height: 1.25; }
+    .hkpi-val { font-size: 30px; font-weight: 800; color: var(--navy); margin-top: 8px; line-height: 1.05; }
+    .hkpi.full .hkpi-val { font-size: 32px; }
+    .hkpi-sub { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 600; }
 
-    .header-text {
-      display: flex;
-      flex-direction: column;
+    .err-banner {
+      display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      border-radius: 10px; padding: 10px 12px; font-size: 11.5px; margin-bottom: 12px; line-height: 1.35;
     }
+    .err-banner.show { display: block; }
 
-    .brand-title {
-      font-size: 10px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #93c5fd;
-      font-weight: 700;
+    .sec-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--navy); margin: 0 2px 10px; display: flex; align-items: center; gap: 8px;
     }
+    .sec-title::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--gold); }
 
-    .header h1 {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.15;
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+    .kpi-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px; margin-bottom: 12px; }
+    .box-title { font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 9px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { border: 1.5px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--text); }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .bar-wrap { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
+    .bar-seg { height: 100%; cursor: pointer; }
+    .gar-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+    .gar-row:last-child { border-bottom: none; }
+
+    .search { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; margin-bottom: 10px; background: #fff; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .cli-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; cursor: pointer; }
+    .cli-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cli-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-err { background: #fee2e2; color: #991b1b; }
+    .cli-meta { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    /* PRODUÇÃO: RATEIO + RESUMO CLICÁVEL */
+    .rateio-hint { font-size: 11px; color: var(--muted); font-weight: 600; margin: -4px 2px 10px; }
+    .rateio-total-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      cursor: pointer; transition: transform 0.12s ease;
     }
+    .rateio-total-card:active { transform: scale(0.98); }
+    .rateio-total-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .rateio-total-title { font-size: 15px; font-weight: 800; color: var(--navy); letter-spacing: 0.3px; }
+    .rateio-total-pct { font-size: 20px; font-weight: 800; color: var(--red); }
+    .rateio-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
+    .rateio-track.sm { height: 9px; margin-bottom: 8px; }
+    .rateio-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b91c1c 0%, #f59e0b 55%, #16a34a 100%); transition: width 0.3s ease; }
+    .rateio-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    .header p {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      margin-top: 1px;
+    .rateio-grid-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin: 4px 2px 8px; }
+    .consultores-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 16px; }
+    .cons-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+      cursor: pointer; transition: transform 0.12s ease;
     }
+    .cons-card:active { transform: scale(0.98); }
+    .cons-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 7px; }
+    .cons-name { font-size: 12.5px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cons-pct { font-size: 14.5px; font-weight: 800; }
+    .cons-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .st-pill { padding: 2px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+    .st-ok { background: #dcfce7; color: #166534; }
+    .st-err { background: #fee2e2; color: #b91c1c; }
 
-    .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #f8fafc;
+    .resumo-list { display: flex; flex-direction: column; gap: 6px; }
+    .r-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13px; }
+    .r-row.zero { opacity: 0.5; }
+    .r-row.alerta { background: #fef2f2; border-color: #fecaca; }
+    .r-row.ok { background: #f0fdf4; border-color: #bbf7d0; }
+    .r-lbl { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .r-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .r-val { font-weight: 800; font-size: 15px; color: var(--navy); }
+    .r-row.alerta .r-val { color: var(--red); }
+    .r-row.ok .r-val { color: var(--green); }
+
+    .demanda-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+    .demanda-row:last-child { border-bottom: none; }
+    .demanda-row span { color: var(--text); font-weight: 600; }
+    .demanda-row strong { color: var(--navy); font-weight: 800; }
+
+    .bottom-nav {
+      flex: 0 0 auto; background: #ffffff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding-top: 9px; padding-left: 4px; padding-right: 4px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
     }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+    .nav-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; padding: 4px 2px;
     }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--navy); }
 
-    /* Conteúdo compacto */
-    .container {
-      width: 100%;
-      padding: 12px 22px 10px;
-      flex: 1;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 12px 0 8px;
-      padding-left: 9px;
-      border-left: 4px solid var(--navy);
-    }
-
-    .section-head.robo-head { border-left-color: #d97706; }
-    .section-head.cons-head { border-left-color: var(--cyan); }
-    .section-head:first-of-type { margin-top: 0; }
-
-    .section-head h2 {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--navy);
-    }
-
-    .section-head span {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .grid-tools, .grid-robos, .grid-consultores {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(15, 41, 74, 0.08);
-      border-color: #cbd5e1;
-    }
-
-    .card.robo-card {
-      border-top: 3px solid #d97706;
-      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 35%);
-    }
-
-    .card.wpp-card {
-      border-top: 3px solid #16a34a;
-      background: linear-gradient(180deg, #f7fefa 0%, #ffffff 35%);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .icon-box {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: #eff6ff;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .icon-box.amber { background: #fef3c7; }
-    .icon-box.green { background: #dcfce7; }
-
-    .badge {
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-    }
-
-    .badge-ok { background: var(--green-bg); color: var(--green-tx); }
-    .badge-auto { background: #fef3c7; color: #92400e; }
-    .badge-ger { background: #e0f2fe; color: #0369a1; }
-    .badge-dev { background: #f1f5f9; color: #475569; }
-
-    .card h3 {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--navy);
-      line-height: 1.2;
-    }
-
-    .card p {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.3;
-      flex: 1;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 7px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: background 0.14s ease;
-    }
-
-    .btn-primary { background: var(--navy); color: #fff; }
-    .btn-primary:hover { background: var(--navy-2); }
-    .btn-green { background: #15803d; color: #fff; }
-    .btn-green:hover { background: #166534; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-amber:hover { background: #b45309; }
-    .btn-outline { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
-    .btn-outline:hover { background: #e2e8f0; }
-    .btn-cyan { background: #e0f7fe; color: #0369a1; border: 1px solid #7dd3fc; }
-    .btn-cyan:hover { background: #bae6fd; }
-
-    /* Consultores */
-    .consultor-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .consultor-card:hover {
-      border-color: var(--cyan);
-      box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08);
-    }
-
-    .consultor-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, var(--navy), #1e4b85);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .consultor-name {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .consultor-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .consultor-actions .btn {
-      padding: 5px 4px;
-      font-size: 10.5px;
-    }
-
-    /* Accordion POPs */
-    .accordion {
-      margin-top: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .accordion-header {
-      width: 100%;
-      background: #f8fafc;
-      border: none;
-      padding: 9px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--navy);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .accordion-body {
-      display: none;
-      padding: 12px 14px;
-      border-top: 1px solid var(--border);
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .accordion.open .accordion-body { display: grid; }
-
-    .pop-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 11px;
-      color: var(--muted);
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .pop-item strong { display: block; color: var(--navy); font-size: 11.5px; }
-    .pop-item p { flex: 1; line-height: 1.3; }
-
-    .pop-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.14s ease;
-    }
-
-    .pop-link:hover { background: #bae6fd; }
-
-    /* Rodapé */
-    .footer {
-      width: 100%;
-      margin-top: 10px;
-      padding: 9px 22px;
-      border-top: 1px solid var(--border);
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .footer img { height: 22px; width: auto; object-fit: contain; }
-    .footer img.predial-foot-logo { height: 24px; }
-    .fallback-tag { display: none; font-weight: 800; color: var(--navy); font-size: 12px; }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--navy);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-      display: none;
-      z-index: 1000;
-    }
-
-    @media (max-width: 1150px) {
-      .grid-tools, .grid-robos { grid-template-columns: repeat(3, 1fr); }
-      .grid-consultores { grid-template-columns: repeat(4, 1fr); }
-      .accordion-body { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 820px) {
-      .grid-tools, .grid-robos, .grid-consultores, .accordion-body { grid-template-columns: repeat(2, 1fr); }
-    }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 16px; }
+    .row-kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; gap: 10px; }
+    .row-kv span:first-child { color: var(--muted); font-weight: 700; flex-shrink: 0; }
+    .row-kv span:last-child { font-weight: 700; text-align: right; color: var(--navy); }
   </style>
 </head>
 <body>
-
-  <header class="header">
-    <div class="header-left">
-      <img src="logopredial.png" alt="Predial Condomínios" class="header-logo" onerror="this.style.display='none';" />
-      <div class="header-text">
-        <div class="brand-title">Predial Condomínios</div>
-        <h1>Painel Operacional</h1>
-        <p>Central unificada de sistemas e automações</p>
+  <div class="app-shell">
+    <header>
+      <div class="header-grid">
+        <div class="brand">
+          <div class="logo-wrap">
+            <svg width="50" height="54" viewBox="0 0 60 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 58V18L32 10V36H18V58H12Z" stroke="#FFFFFF" stroke-width="3.5"/>
+              <path d="M22 6V14M32 6H18V16" stroke="#FFFFFF" stroke-width="3"/>
+              <path d="M26 58V24L44 30V58H26Z" stroke="#CBD5E1" stroke-width="3"/>
+              <line x1="2" y1="58" x2="40" y2="58" stroke="#FFFFFF" stroke-width="3.5"/>
+              <line x1="40" y1="58" x2="58" y2="58" stroke="#38BDF8" stroke-width="3.5"/>
+              <line x1="2" y1="62" x2="58" y2="62" stroke="#D4AF37" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Painel Executivo</h1>
+            <div class="sub-brand">Predial Condomínios</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <button id="btnSync" class="btn-sync" onclick="fetchRemote(true)">↻ Atualizar</button>
+          <div class="status-col">
+            <span id="netPill" class="pill online">Online</span>
+            <span id="updPill" class="pill">—</span>
+          </div>
+        </div>
       </div>
+    </header>
+
+    <main id="contentScroll" class="content-scroll">
+      <div class="wrap">
+        <div id="errBanner" class="err-banner"></div>
+
+        <!-- 1. HOME -->
+        <section id="view-home" class="view active">
+          <div class="sec-title">Resumo da Carteira</div>
+          <div class="home-kpi-grid">
+            <div class="hkpi full" onclick="switchView('fin')">
+              <div class="hkpi-lbl">Último Faturamento — <span id="hUltComp">—</span></div>
+              <div class="hkpi-val" id="hFaturado">R$ 0,00</div>
+            </div>
+            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
+              <div class="hkpi-lbl">Condomínios Ativos</div>
+              <div class="hkpi-val" id="hConds">0</div>
+            </div>
+            <div class="hkpi" onclick="switchView('cli'); setFiltroCli('todos');">
+              <div class="hkpi-lbl">Unidades Geridas</div>
+              <div class="hkpi-val" id="hUnids">0</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Novos Clientes no Ano</div>
+              <div class="hkpi-val" id="hEntradas">0</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Saída de Clientes no Ano</div>
+              <div class="hkpi-val" id="hSaidas">0</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-lbl">Assembleias Realizadas no Ano</div>
+              <div class="hkpi-val" id="hAsm">0</div>
+              <div class="hkpi-sub" id="hAsmSub"></div>
+            </div>
+            <div class="hkpi alert" onclick="switchView('cli'); setFiltroCli('mandato60');">
+              <div class="hkpi-lbl">Mandatos Vencendo em até 60d</div>
+              <div class="hkpi-val" id="hMandatos">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FINANCEIRO -->
+        <section id="view-fin" class="view">
+          <div class="sec-title">Indicadores Financeiros</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Último Mês</div>
+              <div class="kpi-val" id="fUltMes">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Média 90 Dias</div>
+              <div class="kpi-val" id="fMedia90">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Ticket Médio / Cond.</div>
+              <div class="kpi-val" id="fTicketCond">R$ 0,00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Ticket Médio / Unid.</div>
+              <div class="kpi-val" id="fTicketUnid">R$ 0,00</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Filtro por Garantidora</div>
+            <div id="chipsGar" class="chips"></div>
+            <div id="barGar" class="bar-wrap"></div>
+            <div id="tabelaGar"></div>
+          </div>
+        </section>
+
+        <!-- 3. CLIENTES -->
+        <section id="view-cli" class="view">
+          <div class="sec-title">Consulta da Carteira</div>
+          <div class="chips" style="margin-bottom:8px;">
+            <button id="fcli-todos" class="chip active" onclick="setFiltroCli('todos')">Todos</button>
+            <button id="fcli-mandato60" class="chip" onclick="setFiltroCli('mandato60')">Mandato ≤ 60d</button>
+          </div>
+          <input id="buscaCli" class="search" placeholder="Buscar condomínio, síndico ou consultor..." oninput="renderClientes()" />
+          <div id="listaCli" class="list"></div>
+        </section>
+
+        <!-- 4. PRODUÇÃO -->
+        <section id="view-prod" class="view">
+          <div class="sec-title">Progresso do Rateio</div>
+          <div class="rateio-hint">Clique no nome do consultor (ou no TOTAL) para ver os detalhes.</div>
+          <div class="rateio-total-card" onclick="abrirResumoRateio('TOTAL')">
+            <div class="rateio-total-head">
+              <span class="rateio-total-title">TOTAL</span>
+              <span id="rGlobalPct" class="rateio-total-pct">0%</span>
+            </div>
+            <div class="rateio-track"><div id="rGlobalBar" class="rateio-fill" style="width:0%;"></div></div>
+            <div id="rGlobalSub" class="rateio-sub">0 de 0 condomínios finalizados</div>
+          </div>
+
+          <div class="rateio-grid-title">Finalização por Consultor</div>
+          <div id="listaGestores" class="consultores-grid"></div>
+
+          <div class="sec-title">Indicadores de Atendimento (Recepção)</div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-lbl">Atendimentos (Hoje)</div>
+              <div class="kpi-val" id="pRecHoje">0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lbl">Atendimentos no Mês</div>
+              <div class="kpi-val" id="pRecMes">0</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-title">Principais Demandas</div>
+            <div class="demanda-row"><span>Acesso ao App</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Atualização Cadastral</span><strong>0</strong></div>
+            <div class="demanda-row"><span>2ª Via de Boleto</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Reserva de Área Comum</span><strong>0</strong></div>
+            <div class="demanda-row"><span>Outros</span><strong>0</strong></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button id="nav-home" class="nav-btn active" onclick="switchView('home')"><span class="ico">🏠</span><span>Home</span></button>
+      <button id="nav-fin" class="nav-btn" onclick="switchView('fin')"><span class="ico">💰</span><span>Financeiro</span></button>
+      <button id="nav-cli" class="nav-btn" onclick="switchView('cli')"><span class="ico">🏢</span><span>Clientes</span></button>
+      <button id="nav-prod" class="nav-btn" onclick="switchView('prod')"><span class="ico">📈</span><span>Produção</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL FICHA DO CLIENTE -->
+  <div id="modalCli" class="modal" onclick="fecharModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="mTitulo" style="color:var(--navy);font-size:15px;"></strong>
+        <button class="chip" onclick="fecharModal()">Fechar</button>
+      </div>
+      <div id="mBody"></div>
     </div>
-    <div class="status-pill">
-      <span class="status-dot"></span>
-      <span>Online</span>
+  </div>
+
+  <!-- MODAL RESUMO DE PENDÊNCIAS DO RATEIO -->
+  <div id="modalRateio" class="modal" onclick="fecharModalRateio()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <div>
+          <strong id="mrTitulo" style="color:var(--navy);font-size:16px;display:block;"></strong>
+          <span id="mrSub" style="font-size:11.5px;color:var(--muted);font-weight:600;"></span>
+        </div>
+        <button class="chip" onclick="fecharModalRateio()">Fechar</button>
+      </div>
+      <div id="mrBody" class="resumo-list"></div>
     </div>
-  </header>
-
-  <main class="container">
-    <div class="section-head">
-      <h2>Ferramentas e Aplicações de Rotinas</h2>
-      <span>5 aplicações</span>
-    </div>
-
-    <section class="grid-tools">
-      <div class="card">
-        <div class="card-top"><div class="icon-box">✨</div><span class="badge badge-ok">Online</span></div>
-        <h3>Inteligência Artificial (Claude)</h3>
-        <p>Apoio na criação de editais, comunicados, apresentações, rateio entre outros.</p>
-        <button class="btn btn-primary" onclick="abrirJanela('https://claude.ai/new', 'predial_ia')">Acessar ↗</button>
-      </div>
-
-      <div class="card">
-        <div class="card-top"><div class="icon-box">📅</div><span class="badge badge-ok">Ativo</span></div>
-        <h3>Gerenciamento de Assembleias</h3>
-        <p>Agenda operacional e reserva de datas.</p>
-        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbwstjnb3cp8443zp1sR5BbiW_QqFc88mA-WYgKwRRWDJK_2-DZJDtVPn5RiciTeQK-GzQ/exec', 'predial_assembleias')">Acessar ↗</button>
-      </div>
-
-      <div class="card">
-        <div class="card-top"><div class="icon-box">📄</div><span class="badge badge-ok">Ativo</span></div>
-        <h3>Gerenciamento de ATAS</h3>
-        <p>Acompanhamento de etapas e prazos até o efetivo registro em cartório.</p>
-        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbzgrxLmEiU3Nzqxspi0K4X7VL0oBKAL6kjohdhear71fnNf3P71XkVEyoCgcj94ENjQ/exec', 'predial_atas')">Acessar ↗</button>
-      </div>
-
-      <div class="card">
-        <div class="card-top"><div class="icon-box">📊</div><span class="badge badge-ger">Gerência</span></div>
-        <h3>Rateio Gerencial</h3>
-        <p>Visão consolidada do progresso de rateio e radar de atrasos.</p>
-        <button class="btn btn-primary" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbxR80vDVXfz3XrsxzpU4d28U66y1CuoApEhBLZtKjdltLf564kNbG8rZKMf0f5a3E6C/exec?gerencia=1', 'predial_rateio_gerencia')">Acessar ↗</button>
-      </div>
-
-      <div class="card wpp-card">
-        <div class="card-top"><div class="icon-box green">💬</div><span class="badge badge-ok">WhatsApp</span></div>
-        <h3>Central de Atendimento</h3>
-        <p>Gestão dos atendimentos via WhatsApp da recepção.</p>
-        <button class="btn btn-green" onclick="abrirJanela('https://script.google.com/macros/s/AKfycbzdeFgRd-iXvGADQb2gaZOb2lIB1e5qTCiwrtelW2wpF0HkqWL8e-kau37g6PFGUQh0ZA/exec', 'predial_whatsapp')">Abrir Central ↗</button>
-      </div>
-    </section>
-
-    <div class="section-head robo-head">
-      <h2>Robôs e Automações</h2>
-      <span>5 robôs</span>
-    </div>
-
-    <section class="grid-robos">
-      <div class="card robo-card">
-        <div class="card-top"><div class="icon-box amber">🤖</div><span class="badge badge-auto">Automação</span></div>
-        <h3>ROBÔ — Lançamento de Rateio</h3>
-        <p>Executa o lançamento do rateio diretamente no Com21.</p>
-        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://lancar-rateio')">Executar Robô ▶</button>
-      </div>
-
-      <div class="card robo-card">
-        <div class="card-top"><div class="icon-box amber">🧾</div><span class="badge badge-dev">Em breve</span></div>
-        <h3>ROBÔ — Lançamento de Notas Fiscais</h3>
-        <p>Lançamento automático de notas no Com21.</p>
-        <button class="btn btn-outline" onclick="avisar('ROBÔ — Lançamento de Notas Fiscais (em breve).')">Em breve</button>
-      </div>
-
-      <div class="card robo-card">
-        <div class="card-top"><div class="icon-box amber">🏦</div><span class="badge badge-auto">Automação</span></div>
-        <h3>ROBÔ — Baixa Bancária</h3>
-        <p>Automatização de conferência e baixa bancária diretamente no Com21.</p>
-        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://baixa-bancaria')">Executar Robô ▶</button>
-      </div>
-
-      <div class="card robo-card">
-        <div class="card-top"><div class="icon-box amber">🏛️</div><span class="badge badge-dev">Em breve</span></div>
-        <h3>ROBÔ — Emissor DCTFWeb</h3>
-        <p>Cálculo e emissão de guias DCTFWeb (DP).</p>
-        <button class="btn btn-outline" onclick="avisar('ROBÔ — Emissor DCTFWeb (em breve).')">Em breve</button>
-      </div>
-
-      <div class="card robo-card">
-        <div class="card-top"><div class="icon-box amber">⏱️</div><span class="badge badge-auto">Automação</span></div>
-        <h3>ROBÔ — Cálculo e Lançamento de Folhas Ponto</h3>
-        <p>Cálculo e lançamento automatizado de folhas ponto dos colaboradores dos condomínios.</p>
-        <button class="btn btn-amber" onclick="acionarRobo('predial-robo://folhas-ponto')">Executar Robô ▶</button>
-      </div>
-    </section>
-
-    <div class="section-head cons-head">
-      <h2>Consultores</h2>
-      <span>10 consultores • Rateio &amp; Condomínios</span>
-    </div>
-
-    <section class="grid-consultores" id="gridConsultores"></section>
-
-    <div class="accordion" id="accordionPops">
-      <button class="accordion-header" onclick="document.getElementById('accordionPops').classList.toggle('open')">
-        <span>MANUAIS DE USO E PROCEDIMENTOS OPERACIONAIS (POP's) - Clique para expandir</span>
-        <span>▾</span>
-      </button>
-      <div class="accordion-body">
-        <div class="pop-item">
-          <strong>POP 01 — Inteligência Artificial (Claude)</strong>
-          <p>Editais, comunicados, apresentações e rateio.</p>
-          <a class="pop-link" href="./manuais/pop-01-ia.html" onclick="abrirManual(event, this.href, 'pop_01')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 02 — Gerenciamento de Assembleias</strong>
-          <p>Agenda operacional e reserva de datas.</p>
-          <a class="pop-link" href="./manuais/pop-02-assembleias.html" onclick="abrirManual(event, this.href, 'pop_02')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 03 — Gerenciamento de ATAS</strong>
-          <p>Etapas e prazos até o registro em cartório.</p>
-          <a class="pop-link" href="./manuais/pop-03-atas.html" onclick="abrirManual(event, this.href, 'pop_03')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 04 — Rateio Gerencial</strong>
-          <p>Progresso consolidado e radar de atrasos.</p>
-          <a class="pop-link" href="./manuais/pop-04-rateio-gerencial.html" onclick="abrirManual(event, this.href, 'pop_04')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 05 — Central de Atendimento</strong>
-          <p>Gestão dos atendimentos via WhatsApp da recepção.</p>
-          <a class="pop-link" href="./manuais/pop-05-central-atendimento.html" onclick="abrirManual(event, this.href, 'pop_05')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 06 — ROBÔ — Lançamento de Rateio</strong>
-          <p>Execução direta no Com21.</p>
-          <a class="pop-link" href="./manuais/pop-06-robo-rateio.html" onclick="abrirManual(event, this.href, 'pop_06')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 07 — ROBÔ — Lançamento de Notas Fiscais</strong>
-          <p>Lançamento automático no Com21.</p>
-          <a class="pop-link" href="./manuais/pop-07-robo-notas-fiscais.html" onclick="abrirManual(event, this.href, 'pop_07')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 08 — ROBÔ — Baixa Bancária</strong>
-          <p>Conferência e baixa bancária no Com21.</p>
-          <a class="pop-link" href="./manuais/pop-08-robo-baixa-bancaria.html" onclick="abrirManual(event, this.href, 'pop_08')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 09 — ROBÔ — Emissor DCTFWeb</strong>
-          <p>Cálculo e emissão de guias do DP.</p>
-          <a class="pop-link" href="./manuais/pop-09-robo-dctfweb.html" onclick="abrirManual(event, this.href, 'pop_09')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 10 — ROBÔ — Cálculo e Lançamento de Folhas Ponto</strong>
-          <p>Cálculo e lançamento automatizado.</p>
-          <a class="pop-link" href="./manuais/pop-10-robo-folhas-ponto.html" onclick="abrirManual(event, this.href, 'pop_10')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 11 — Rateio (Consultores)</strong>
-          <p>Checklist mensal por carteira.</p>
-          <a class="pop-link" href="./manuais/pop-11-rateio-consultores.html" onclick="abrirManual(event, this.href, 'pop_11')">Abrir Manual ↗</a>
-        </div>
-        <div class="pop-item">
-          <strong>POP 12 — Condomínios (Consultores)</strong>
-          <p>Atualização cadastral no BD Mestre.</p>
-          <a class="pop-link" href="./manuais/pop-12-condominios-consultores.html" onclick="abrirManual(event, this.href, 'pop_12')">Abrir Manual ↗</a>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <span>DESENVOLVIDO POR</span>
-    <img src="logor2al.png" alt="R2AL Digital" onerror="this.style.display='none'; document.getElementById('r2alFallback').style.display='inline-flex';" />
-    <span id="r2alFallback" class="fallback-tag">▲ R2AL DIGITAL</span>
-    <span>EXCLUSIVAMENTE PARA</span>
-    <img src="logopredial.png" alt="Predial Condomínios" class="predial-foot-logo" onerror="this.style.display='none'; document.getElementById('predialFallback').style.display='inline-flex';" />
-    <span id="predialFallback" class="fallback-tag">Predial Condomínios</span>
-  </footer>
-
-  <div class="toast" id="toast"></div>
+  </div>
 
   <script>
-    const BASE_RATEIO = "https://script.google.com/macros/s/AKfycbxR80vDVXfz3XrsxzpU4d28U66y1CuoApEhBLZtKjdltLf564kNbG8rZKMf0f5a3E6C/exec";
-
-    const CONSULTORES = [
-      { nome: "ALANA", sigla: "AL" },
-      { nome: "ANA LOIRA", sigla: "AL" },
-      { nome: "ANA MORENA", sigla: "AM" },
-      { nome: "BRUNA", sigla: "BR" },
-      { nome: "FERNANDA", sigla: "FE" },
-      { nome: "FRANCIELLI", sigla: "FR" },
-      { nome: "JESSICA", sigla: "JE" },
-      { nome: "LUANA", sigla: "LU" },
-      { nome: "RENATA", sigla: "RE" },
-      { nome: "THALITA", sigla: "TH" }
+    const API_URL = 'https://script.google.com/macros/s/AKfycbywIKMkQtKZcaZ9LL14aJPd8MuPI-DB8NtkF56O_qSQwxk9SAdRyrfG6tOwg5H9F9y_YA/exec';
+    const KEY_CACHE = 'predial_app_executivo_cache_v7';
+    const PALETTE = ['#0f2342','#2563eb','#c59b27','#16a34a','#7c3aed','#db2777','#ea580c','#0891b2','#4f46e5','#65a30d'];
+    const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+    const LINHAS_RATEIO = [
+      { key: 'falta',      label: 'Falta fazer',          dot: '#64748b', cls: '' },
+      { key: 'pendDoc',    label: 'Pendência documento',  dot: '#dc2626', cls: 'alerta' },
+      { key: 'confInt',    label: 'Conferência interna',  dot: '#2563eb', cls: '' },
+      { key: 'confSind',   label: 'Conferência síndico',  dot: '#d97706', cls: '' },
+      { key: 'aprovSind',  label: 'Aprovado pelo síndico',dot: '#0891b2', cls: '' },
+      { key: 'conf0101',   label: 'Conferência 01.01',    dot: '#7c3aed', cls: '' },
+      { key: 'finalizado', label: 'Finalizado',           dot: '#16a34a', cls: 'ok' }
     ];
 
-    const grid = document.getElementById("gridConsultores");
-    CONSULTORES.forEach(c => {
-      const rateioUrl = `${BASE_RATEIO}?consultor=${encodeURIComponent(c.nome)}`;
-      const card = document.createElement("div");
-      card.className = "consultor-card";
-      card.innerHTML = `
-        <div class="consultor-info">
-          <div class="avatar">${c.sigla}</div>
-          <div class="consultor-name">${c.nome}</div>
-        </div>
-        <div class="consultor-actions">
-          <button class="btn btn-primary" onclick="abrirJanela('${rateioUrl}', 'rateio_${c.nome}')">Rateio ↗</button>
-          <button class="btn btn-cyan" onclick="avisar('Módulo Condomínios (${c.nome}) em implantação.')">Condomínios</button>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+    let DATA = { resumoHome: {}, financeiro: { itens: [] }, clientes: [], producao: { rateio: { gestores: [] }, recepcao: {} } };
+    let selectedGar = new Set();
+    let filtroCli = 'todos';
 
-    function abrirJanela(url, nomeJanela) {
-      const w = screen.availWidth;
-      const h = screen.availHeight;
-      const win = window.open(
-        url,
-        nomeJanela,
-        `popup=yes,width=${w},height=${h},left=0,top=0,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`
-      );
-      if (win) win.focus();
-      else avisar("Permita pop-ups para este endereço para abrir em janela sem barra.");
+    const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function fmtDataBR(raw) {
+      if (!raw || raw === '—') return '—';
+      const s = String(raw).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        const [y, m, d] = s.slice(0, 10).split('-');
+        return `${d}/${m}/${y}`;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+      }
+      return s;
     }
 
-    function abrirManual(event, url, nomeJanela) {
-      event.preventDefault();
-      abrirJanela(url, nomeJanela);
+    function fmtComp(raw) {
+      if (!raw) return '—';
+      const s = String(raw).trim();
+      if (/^\d{4}-\d{2}/.test(s)) {
+        const [y, m] = s.split('-');
+        return (MESES[parseInt(m, 10) - 1] || m) + '/' + y;
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return MESES[d.getMonth()] + '/' + d.getFullYear();
+      return s;
     }
 
-    function acionarRobo(protocolo) {
-      const link = document.createElement('a');
-      link.href = protocolo;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      avisar("Acionando robô local...");
+    function pctColor(pct) {
+      if (pct >= 80) return '#16a34a';
+      if (pct >= 40) return '#d97706';
+      return '#b91c1c';
     }
 
-    function avisar(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.style.display = "none", 3200);
+    function switchView(v) {
+      ['home', 'fin', 'cli', 'prod'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('active', id === v);
+        document.getElementById('nav-' + id).classList.toggle('active', id === v);
+      });
+      document.getElementById('contentScroll').scrollTop = 0;
     }
+
+    function showErr(msg) {
+      const el = document.getElementById('errBanner');
+      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+      el.textContent = msg; el.classList.add('show');
+    }
+
+    function updateNet() {
+      const online = navigator.onLine;
+      const el = document.getElementById('netPill');
+      el.textContent = online ? 'Online' : 'Offline';
+      el.className = 'pill ' + (online ? 'online' : 'offline');
+    }
+
+    function loadCache() {
+      try { const raw = localStorage.getItem(KEY_CACHE); if (raw) DATA = JSON.parse(raw); } catch (e) {}
+    }
+
+    async function fetchRemote(isManual) {
+      updateNet();
+      if (!navigator.onLine) {
+        if (isManual) showErr('Sem internet no momento. Exibindo o último dado salvo no aparelho.');
+        return;
+      }
+      const btn = document.getElementById('btnSync');
+      btn.textContent = 'Sincronizando...';
+      try {
+        const res = await fetch(API_URL + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (parseErr) {
+          showErr('A API não retornou JSON. Verifique a implantação no Apps Script.');
+          btn.textContent = '↻ Atualizar'; return;
+        }
+        if (json && json.ok) {
+          DATA = json;
+          localStorage.setItem(KEY_CACHE, JSON.stringify(DATA));
+          showErr('');
+          renderAll();
+        } else {
+          showErr('Erro retornado pela planilha: ' + (json && json.error ? json.error : 'resposta inválida.'));
+        }
+      } catch (e) {
+        showErr('Falha ao conectar com o Google Apps Script. Exibindo o último dado salvo.');
+      }
+      btn.textContent = '↻ Atualizar';
+    }
+
+    function setFiltroCli(f) {
+      filtroCli = f;
+      document.getElementById('fcli-todos').classList.toggle('active', f === 'todos');
+      document.getElementById('fcli-mandato60').classList.toggle('active', f === 'mandato60');
+      renderClientes();
+    }
+
+    function toggleGar(g) {
+      if (selectedGar.has(g)) selectedGar.delete(g); else selectedGar.add(g);
+      renderFinanceiro();
+    }
+
+    function renderHome() {
+      const r = DATA.resumoHome || {};
+      document.getElementById('hUltComp').textContent = fmtComp(r.ultCompetencia);
+      document.getElementById('hFaturado').textContent = fmtBRL(r.faturadoUltMes);
+      document.getElementById('hConds').textContent = r.qtdCondominios || 0;
+      document.getElementById('hUnids').textContent = (r.totalUnidades || 0).toLocaleString('pt-BR');
+      document.getElementById('hEntradas').textContent = r.entradasAno || 0;
+      document.getElementById('hSaidas').textContent = r.saidasAno || 0;
+      document.getElementById('hMandatos').textContent = r.mandatos60d || 0;
+      if (r.assembleiasRealizadas !== undefined && r.assembleiasRealizadas !== null) {
+        document.getElementById('hAsm').textContent = r.assembleiasRealizadas;
+        document.getElementById('hAsmSub').textContent = r.assembleiasAgendadas ? `${r.assembleiasAgendadas} agend.` : '';
+      } else {
+        document.getElementById('hAsm').textContent = '—';
+        document.getElementById('hAsmSub').textContent = '';
+      }
+      if (DATA.updatedAt) {
+        const dt = new Date(DATA.updatedAt);
+        document.getElementById('updPill').textContent = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+    }
+
+    function renderFinanceiro() {
+      const itens = (DATA.financeiro && DATA.financeiro.itens) ? DATA.financeiro.itens : [];
+      const mapGar = {};
+      let totalGeral = 0;
+      itens.forEach(i => {
+        const g = i.garantidora || 'NÃO INFORMADA';
+        if (!mapGar[g]) mapGar[g] = { valor: 0, qtd: 0 };
+        mapGar[g].valor += Number(i.ult_total || i.media_90d) || 0;
+        mapGar[g].qtd++;
+        totalGeral += Number(i.ult_total || i.media_90d) || 0;
+      });
+      const gars = Object.entries(mapGar).sort((a, b) => b[1].valor - a[1].valor);
+      document.getElementById('chipsGar').innerHTML = gars.map(([g]) =>
+        `<button class="chip ${selectedGar.has(g) ? 'active' : ''}" onclick="toggleGar('${g.replace(/'/g,"\\'")}')">${g}</button>`
+      ).join('');
+      document.getElementById('barGar').innerHTML = gars.map(([g, obj], idx) => {
+        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
+        return `<div class="bar-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${g}: ${pct.toFixed(1)}%" onclick="toggleGar('${g.replace(/'/g,"\\'")}')"></div>`;
+      }).join('');
+      document.getElementById('tabelaGar').innerHTML = gars.map(([g, obj], idx) => {
+        const pct = totalGeral > 0 ? (obj.valor / totalGeral) * 100 : 0;
+        return `<div class="gar-row">
+          <span><strong style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${PALETTE[idx % PALETTE.length]};margin-right:6px;"></strong>${g} <small style="color:var(--muted)">(${obj.qtd})</small></span>
+          <strong>${fmtBRL(obj.valor)} <small style="color:var(--muted)">${pct.toFixed(1)}%</small></strong>
+        </div>`;
+      }).join('');
+      const filtrados = selectedGar.size ? itens.filter(i => selectedGar.has(i.garantidora)) : itens;
+      const somaUlt = filtrados.reduce((s, i) => s + (Number(i.ult_total) || 0), 0);
+      const soma90 = filtrados.reduce((s, i) => s + (Number(i.media_90d) || 0), 0);
+      const somaUnid = filtrados.reduce((s, i) => s + (Number(i.qtd_unidades) || 0), 0);
+      const baseCalc = somaUlt > 0 ? somaUlt : soma90;
+      document.getElementById('fUltMes').textContent = fmtBRL(somaUlt);
+      document.getElementById('fMedia90').textContent = fmtBRL(soma90);
+      document.getElementById('fTicketCond').textContent = fmtBRL(filtrados.length ? baseCalc / filtrados.length : 0);
+      document.getElementById('fTicketUnid').textContent = fmtBRL(somaUnid ? baseCalc / somaUnid : 0);
+    }
+
+    function renderClientes() {
+      const q = (document.getElementById('buscaCli').value || '').trim().toLowerCase();
+      const lista = (DATA.clientes || []).filter(c => {
+        if (filtroCli === 'mandato60' && !(c.dias_mandato !== null && c.dias_mandato <= 60)) return false;
+        if (!q) return true;
+        return `${c.condominio} ${c.cod_groupcom} ${c.sindico} ${c.consultor} ${c.garantidora}`.toLowerCase().includes(q);
+      });
+      document.getElementById('listaCli').innerHTML = lista.map((c, idx) => {
+        let badge = '<span class="badge b-ok">OK</span>';
+        if (c.dias_mandato !== null) {
+          if (c.dias_mandato < 0) badge = `<span class="badge b-err">Vencido</span>`;
+          else if (c.dias_mandato <= 60) badge = `<span class="badge b-warn">${c.dias_mandato}d</span>`;
+        }
+        return `<div class="cli-card" onclick="abrirFicha(${idx})">
+          <div class="cli-top">
+            <div class="cli-name">${c.condominio}</div>
+            ${badge}
+          </div>
+          <div class="cli-meta">
+            <strong>Síndico:</strong> ${c.sindico} • <strong>Mandato:</strong> ${fmtDataBR(c.fim_mandato)}<br>
+            <strong>Consultor:</strong> ${c.consultor} • <strong>Garant.:</strong> ${c.garantidora}
+          </div>
+        </div>`;
+      }).join('');
+      window.__CLI_FILTRADOS__ = lista;
+    }
+
+    function abrirFicha(idx) {
+      const c = (window.__CLI_FILTRADOS__ || [])[idx];
+      if (!c) return;
+      document.getElementById('mTitulo').textContent = c.condominio;
+      const campos = [
+        ['Código', c.cod_groupcom || '—'],
+        ['Endereço', c.endereco || '—'],
+        ['Cidade', c.cidade || '—'],
+        ['Consultor', c.consultor],
+        ['Síndico', c.sindico],
+        ['Tipo de Síndico', c.tipo_sindico],
+        ['Início Mandato', fmtDataBR(c.inicio_mandato)],
+        ['Fim Mandato', fmtDataBR(c.fim_mandato)],
+        ['Garantidora', c.garantidora],
+        ['Unidades', c.qtd_unidades || '—'],
+        ['CNPJ', c.cnpj]
+      ];
+      document.getElementById('mBody').innerHTML = campos.map(([k, v]) =>
+        `<div class="row-kv"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
+      document.getElementById('modalCli').classList.add('open');
+    }
+    function fecharModal() { document.getElementById('modalCli').classList.remove('open'); }
+
+    function abrirResumoRateio(nome) {
+      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { gestores: [] };
+      let compFmt = rt.competencia && rt.competencia !== '—' ? String(rt.competencia).trim() : '';
+      if (/^\d{4}-\d{2}/.test(compFmt)) {
+        const [aaaa, mm] = compFmt.slice(0, 7).split('-');
+        compFmt = mm + '/' + aaaa;
+      }
+
+      let titulo, sub, etapas;
+      if (nome === 'TOTAL') {
+        titulo = 'TOTAL DA EQUIPE';
+        sub = `${rt.pctGlobal || 0}% concluído • ${rt.concluidos || 0} de ${rt.total || 0}` + (compFmt ? ` (${compFmt})` : '');
+        etapas = rt.etapasGlobal || {};
+      } else {
+        const g = (rt.gestores || []).find(x => x.nome === nome);
+        if (!g) return;
+        titulo = g.nome;
+        sub = `${g.pct || 0}% concluído • ${g.concluidos || 0} de ${g.total || 0}` + (compFmt ? ` (${compFmt})` : '');
+        etapas = g.etapas || {};
+      }
+
+      document.getElementById('mrTitulo').textContent = titulo;
+      document.getElementById('mrSub').textContent = sub;
+      document.getElementById('mrBody').innerHTML = LINHAS_RATEIO.map(l => {
+        const v = Number(etapas[l.key]) || 0;
+        const extraCls = v === 0 ? 'zero' : l.cls;
+        return `<div class="r-row ${extraCls}">
+          <span class="r-lbl"><span class="r-dot" style="background:${l.dot}"></span>${l.label}</span>
+          <span class="r-val">${v}</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('modalRateio').classList.add('open');
+    }
+
+    function fecharModalRateio() { document.getElementById('modalRateio').classList.remove('open'); }
+
+    function renderProducao() {
+      const rt = (DATA.producao && DATA.producao.rateio) ? DATA.producao.rateio : { gestores: [] };
+      const pctGlobal = rt.pctGlobal || 0;
+      const pctEl = document.getElementById('rGlobalPct');
+      pctEl.textContent = `${pctGlobal}%`;
+      pctEl.style.color = pctColor(pctGlobal);
+      document.getElementById('rGlobalBar').style.width = `${pctGlobal > 0 ? Math.max(pctGlobal, 3) : 0}%`;
+
+      let compFmt = rt.competencia && rt.competencia !== '—' ? String(rt.competencia).trim() : '';
+      if (/^\d{4}-\d{2}/.test(compFmt)) {
+        const [aaaa, mm] = compFmt.slice(0, 7).split('-');
+        compFmt = mm + '/' + aaaa;
+      }
+      const compTxt = compFmt ? ` na competência ${compFmt}` : '';
+      document.getElementById('rGlobalSub').textContent = `${rt.concluidos || 0} de ${rt.total || 0} condomínios finalizados${compTxt}`;
+
+      document.getElementById('listaGestores').innerHTML = (rt.gestores || []).length
+        ? rt.gestores.map(g => {
+          const atrasos = Number(g.atrasos) || 0;
+          const pill = atrasos > 0
+            ? `<span class="st-pill st-err">⚠ ${atrasos} atraso(s)</span>`
+            : `<span class="st-pill st-ok">No prazo</span>`;
+          const w = g.pct > 0 ? Math.max(g.pct, 4) : 0;
+          const nomeEsc = g.nome.replace(/'/g, "\\'");
+          return `<div class="cons-card" onclick="abrirResumoRateio('${nomeEsc}')">
+            <div class="cons-head">
+              <span class="cons-name">${g.nome}</span>
+              <span class="cons-pct" style="color:${pctColor(g.pct)}">${g.pct}%</span>
+            </div>
+            <div class="rateio-track sm"><div class="rateio-fill" style="width:${w}%;"></div></div>
+            <div class="cons-foot">
+              <span>${g.concluidos} / ${g.total}</span>
+              ${pill}
+            </div>
+          </div>`;
+        }).join('')
+        : '<div style="grid-column:span 2;font-size:12px;color:var(--muted);">Nenhum consultor carregado.</div>';
+
+      const rec = (DATA.producao && DATA.producao.recepcao) ? DATA.producao.recepcao : {};
+      document.getElementById('pRecHoje').textContent = rec.hoje || 0;
+      document.getElementById('pRecMes').textContent = rec.mes || 0;
+    }
+
+    function renderAll() {
+      updateNet();
+      renderHome();
+      renderFinanceiro();
+      renderClientes();
+      renderProducao();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    window.addEventListener('online', () => fetchRemote(false));
+    window.addEventListener('offline', updateNet);
+
+    loadCache();
+    renderAll();
+    fetchRemote(false);
   </script>
 </body>
 </html>
